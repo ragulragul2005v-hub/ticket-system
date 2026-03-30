@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chennai One – Bus Ticket Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ── CSS Variables ── */
+:root{
+  --red:#C8102E;
+  --red-dark:#A00D24;
+  --red-light:#E8203E;
+  --gold:#F5A623;
+  --white:#FFFFFF;
+  --off-white:#FFF8F8;
+  --gray-50:#F9FAFB;
+  --gray-100:#F3F4F6;
+  --gray-200:#E5E7EB;
+  --gray-400:#9CA3AF;
+  --gray-600:#4B5563;
+  --gray-800:#1F2937;
+  --green:#16A34A;
+  --blue:#1D4ED8;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.12);
+  --shadow-md:0 4px 16px rgba(200,16,46,.15);
+  --shadow-lg:0 8px 32px rgba(200,16,46,.2);
+  --radius:14px;
+  --radius-sm:8px;
+  --font:'Poppins',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font);background:var(--gray-50);color:var(--gray-800);min-height:100vh;}
+
+/* ── TOP NAV ── */
+.topnav{
+  background:linear-gradient(135deg,var(--red-dark) 0%,var(--red) 60%,var(--red-light) 100%);
+  color:#fff;padding:0 20px;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,.25);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:62px;max-width:1200px;margin:0 auto;}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-logo .logo-icon{width:40px;height:40px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.nav-logo .logo-icon svg{width:26px;height:26px;}
+.nav-logo .brand{display:flex;flex-direction:column;line-height:1.1;}
+.nav-logo .brand-en{font-size:18px;font-weight:800;letter-spacing:-.5px;}
+.nav-logo .brand-ta{font-size:11px;font-weight:600;opacity:.85;font-family:'Noto Sans Tamil',sans-serif;}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.nav-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;
+  padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;
+  transition:background .2s;}
+.nav-btn:hover{background:rgba(255,255,255,.28);}
+.nav-icon-btn{background:none;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;padding:4px;}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:#fff;border-top:1px solid var(--gray-200);
+  box-shadow:0 -4px 20px rgba(0,0,0,.1);
+}
+.bottom-nav-inner{display:flex;justify-content:space-around;padding:6px 0 env(safe-area-inset-bottom,6px);}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 12px;
+  cursor:pointer;border:none;background:none;color:var(--gray-400);font-size:10px;font-weight:500;
+  transition:color .2s;min-width:56px;}
+.bn-item.active{color:var(--red);}
+.bn-item svg{width:22px;height:22px;}
+
+/* ── LAYOUT ── */
+.app{max-width:1200px;margin:0 auto;padding:20px 16px 90px;}
+@media(min-width:768px){.app{padding:28px 24px 40px;}}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HERO SEARCH CARD ── */
+.hero{
+  background:linear-gradient(135deg,var(--red-dark),var(--red));
+  border-radius:var(--radius);padding:24px 20px;color:#fff;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.hero::before{content:'';position:absolute;right:-30px;top:-30px;
+  width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08);}
+.hero::after{content:'';position:absolute;right:20px;bottom:-50px;
+  width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06);}
+.hero-title{font-size:22px;font-weight:700;margin-bottom:4px;}
+.hero-sub{font-size:13px;opacity:.85;margin-bottom:20px;}
+
+.search-card{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-lg);margin-bottom:20px;}
+.search-row{display:grid;grid-template-columns:1fr;gap:12px;}
+@media(min-width:640px){.search-row{grid-template-columns:1fr 1fr;}}
+@media(min-width:900px){.search-row{grid-template-columns:1fr 1fr 1fr auto;}}
+
+.field-group{display:flex;flex-direction:column;gap:5px;}
+.field-label{font-size:12px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.5px;}
+.field-input{border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);
+  padding:10px 14px;font-size:14px;font-family:var(--font);
+  outline:none;transition:border-color .2s,box-shadow .2s;background:#fff;width:100%;}
+.field-input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.1);}
+.field-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:32px;}
+
+.swap-btn{align-self:flex-end;background:var(--red);border:none;color:#fff;
+  width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-md);transition:transform .2s,background .2s;flex-shrink:0;}
+.swap-btn:hover{background:var(--red-dark);transform:rotate(180deg);}
+
+.search-btn{width:100%;background:linear-gradient(135deg,var(--red),var(--red-light));
+  color:#fff;border:none;border-radius:var(--radius-sm);padding:13px;
+  font-size:16px;font-weight:700;font-family:var(--font);cursor:pointer;
+  box-shadow:var(--shadow-md);transition:transform .15s,box-shadow .15s;margin-top:4px;}
+.search-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.search-btn:active{transform:translateY(0);}
+
+/* ── SECTION TITLE ── */
+.section-title{font-size:17px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';width:4px;height:18px;background:var(--red);border-radius:2px;display:block;}
+
+/* ── QUICK ACCESS GRID ── */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+@media(min-width:600px){.quick-grid{grid-template-columns:repeat(6,1fr);}}
+@media(min-width:900px){.quick-grid{grid-template-columns:repeat(8,1fr);}}
+.quick-item{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;}
+.quick-icon{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s;}
+.quick-icon:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.quick-icon svg{width:26px;height:26px;}
+.quick-label{font-size:11px;font-weight:500;text-align:center;color:var(--gray-600);}
+
+/* ── ROUTE RESULTS ── */
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.results-count{font-size:13px;color:var(--gray-600);}
+.filter-btn{background:#fff;border:1.5px solid var(--gray-200);border-radius:20px;
+  padding:6px 14px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;}
+
+.route-card{background:#fff;border-radius:var(--radius);padding:18px;margin-bottom:12px;
+  box-shadow:var(--shadow-sm);cursor:pointer;transition:box-shadow .2s,transform .2s;
+  border:1.5px solid transparent;}
+.route-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);border-color:rgba(200,16,46,.15);}
+.route-card.selected{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.1);}
+
+.route-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.bus-badge{background:var(--red);color:#fff;font-size:12px;font-weight:700;
+  padding:4px 10px;border-radius:6px;display:flex;align-items:center;gap:5px;}
+.route-meta{display:flex;align-items:center;gap:10px;}
+.meta-chip{background:var(--gray-100);color:var(--gray-600);font-size:11px;font-weight:500;
+  padding:3px 9px;border-radius:12px;}
+.meta-chip.ac{background:#EFF6FF;color:var(--blue);}
+.meta-chip.express{background:#FEF3C7;color:#92400E;}
+
+.route-stops{display:flex;align-items:center;gap:0;margin-bottom:12px;}
+.stop-name{font-size:14px;font-weight:600;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stop-time{font-size:11px;color:var(--gray-400);margin-top:2px;}
+.stop-col{display:flex;flex-direction:column;}
+.stop-line{flex:1;display:flex;align-items:center;padding:0 8px;}
+.stop-track{flex:1;height:2px;background:var(--gray-200);position:relative;}
+.stop-track::before,.stop-track::after{content:'';width:8px;height:8px;border-radius:50%;
+  background:var(--red);position:absolute;top:50%;transform:translateY(-50%);}
+.stop-track::before{left:-4px;}
+.stop-track::after{right:-4px;}
+.stop-duration{position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  font-size:11px;color:var(--gray-600);white-space:nowrap;font-weight:500;}
+.stop-track-wrap{position:relative;flex:1;}
+.bus-icon-mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:#fff;border-radius:50%;padding:2px;}
+
+.route-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--gray-100);}
+.fare{font-size:22px;font-weight:800;color:var(--red);}
+.fare span{font-size:13px;font-weight:400;color:var(--gray-400);}
+.seats-info{font-size:12px;color:var(--green);font-weight:500;}
+.book-now-btn{background:var(--red);color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:9px 20px;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;
+  transition:background .2s;}
+.book-now-btn:hover{background:var(--red-dark);}
+
+/* ── SEAT SELECTOR ── */
+.seat-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;
+  align-items:flex-end;justify-content:center;}
+.seat-modal-overlay.open{display:flex;}
+@media(min-width:640px){.seat-modal-overlay.open{align-items:center;}}
+.seat-modal{background:#fff;border-radius:var(--radius) var(--radius) 0 0;
+  width:100%;max-width:540px;padding:24px;max-height:92vh;overflow-y:auto;}
+@media(min-width:640px){.seat-modal{border-radius:var(--radius);}}
+.modal-handle{width:40px;height:4px;background:var(--gray-200);border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--gray-600);margin-bottom:20px;}
+
+.bus-layout{background:var(--gray-50);border-radius:var(--radius-sm);padding:16px;margin-bottom:20px;}
+.bus-front{background:var(--gray-200);border-radius:var(--radius-sm) var(--radius-sm) 0 0;
+  padding:8px 12px;text-align:center;font-size:12px;font-weight:600;color:var(--gray-600);
+  margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px;}
+.seat-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.seat-aisle{width:20px;flex-shrink:0;}
+.seat{width:42px;height:42px;border-radius:8px;border:2px solid var(--gray-200);
+  background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;color:var(--gray-600);transition:all .15s;user-select:none;}
+.seat.available:hover{border-color:var(--red);color:var(--red);}
+.seat.selected{background:var(--red);border-color:var(--red);color:#fff;}
+.seat.booked{background:var(--gray-200);border-color:var(--gray-200);color:var(--gray-400);cursor:not-allowed;}
+.seat.ladies{background:#FDF2F8;border-color:#EC4899;color:#BE185D;}
+.seat.ladies.selected{background:#BE185D;color:#fff;}
+
+.seat-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-600);}
+.legend-box{width:18px;height:18px;border-radius:4px;border:2px solid var(--gray-200);}
+.legend-box.av{background:#fff;}
+.legend-box.sel{background:var(--red);border-color:var(--red);}
+.legend-box.bk{background:var(--gray-200);border-color:var(--gray-200);}
+.legend-box.la{background:#FDF2F8;border-color:#EC4899;}
+
+.selected-seats-info{background:var(--off-white);border:1.5px solid rgba(200,16,46,.2);
+  border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px;font-size:14px;}
+.selected-label{font-weight:600;color:var(--red);margin-bottom:4px;}
+.proceed-btn{width:100%;background:linear-gradient(135deg,var(--red),var(--red-light));
+  color:#fff;border:none;border-radius:var(--radius-sm);padding:14px;
+  font-size:16px;font-weight:700;font-family:var(--font);cursor:pointer;
+  box-shadow:var(--shadow-md);}
+
+/* ── PASSENGER FORM ── */
+.form-card{background:#fff;border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow-sm);}
+.form-card h3{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.form-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+@media(min-width:500px){.form-grid{grid-template-columns:1fr 1fr;}}
+.input-group{display:flex;flex-direction:column;gap:5px;}
+.input-label{font-size:12px;font-weight:600;color:var(--gray-600);}
+.input-field{border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);
+  padding:10px 12px;font-size:14px;font-family:var(--font);outline:none;transition:border-color .2s;}
+.input-field:focus{border-color:var(--red);}
+.full-col{grid-column:1/-1;}
+
+/* ── TICKET CARD ── */
+.ticket-wrap{display:flex;justify-content:center;padding:10px 0;}
+.ticket{background:#fff;border-radius:var(--radius);max-width:420px;width:100%;
+  box-shadow:0 8px 40px rgba(0,0,0,.15);overflow:hidden;}
+.ticket-header{background:linear-gradient(135deg,var(--red-dark),var(--red));
+  padding:24px 20px;color:#fff;position:relative;overflow:hidden;}
+.ticket-header::after{content:'';position:absolute;right:-20px;top:-20px;
+  width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.1);}
+.ticket-logo-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.t-logo{width:36px;height:36px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.ticket-brand{font-size:16px;font-weight:800;}
+.ticket-type{font-size:11px;opacity:.8;margin-top:1px;}
+.ticket-route{text-align:center;}
+.t-from,.t-to{font-size:13px;opacity:.8;}
+.t-arrow{font-size:22px;font-weight:700;margin:2px 0;}
+
+.ticket-body{padding:20px;}
+.ticket-row{display:flex;justify-content:space-between;align-items:flex-start;
+  padding:10px 0;border-bottom:1px dashed var(--gray-200);}
+.ticket-row:last-child{border-bottom:none;}
+.t-label{font-size:11px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:.5px;}
+.t-value{font-size:14px;font-weight:600;text-align:right;}
+
+.ticket-qr{padding:0 20px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.qr-box{width:140px;height:140px;background:var(--gray-50);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;border:2px solid var(--gray-200);}
+.qr-id{font-size:12px;color:var(--gray-600);font-weight:500;}
+.ticket-notch{display:flex;align-items:center;margin:0 -1px;}
+.notch-line{flex:1;border-top:2px dashed var(--gray-200);}
+.notch-circle{width:24px;height:24px;background:var(--gray-50);border-radius:50%;flex-shrink:0;margin:0 -12px;}
+
+.ticket-actions{display:flex;gap:10px;padding:16px 20px 20px;}
+.t-action-btn{flex:1;padding:11px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;
+  font-family:var(--font);cursor:pointer;transition:all .2s;}
+.t-download{background:var(--red);color:#fff;border:none;box-shadow:var(--shadow-md);}
+.t-download:hover{background:var(--red-dark);}
+.t-share{background:#fff;color:var(--red);border:2px solid var(--red);}
+.t-share:hover{background:var(--off-white);}
+
+/* ── MY TICKETS ── */
+.my-tickets-list{display:flex;flex-direction:column;gap:14px;}
+.mt-card{background:#fff;border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow-sm);display:flex;gap:14px;align-items:flex-start;}
+.mt-icon{width:48px;height:48px;border-radius:12px;background:var(--off-white);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mt-details{flex:1;}
+.mt-route{font-size:15px;font-weight:700;}
+.mt-meta{font-size:12px;color:var(--gray-600);margin-top:3px;}
+.mt-status{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:10px;margin-top:8px;}
+.mt-status.active{background:#DCFCE7;color:#15803D;}
+.mt-status.used{background:var(--gray-100);color:var(--gray-600);}
+.mt-status.cancelled{background:#FEE2E2;color:#DC2626;}
+.mt-fare{font-size:16px;font-weight:800;color:var(--red);}
+
+/* ── PROFILE ── */
+.profile-header{background:linear-gradient(135deg,var(--red-dark),var(--red));
+  border-radius:var(--radius);padding:24px;color:#fff;margin-bottom:20px;
+  display:flex;align-items:center;gap:16px;}
+.avatar{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex-shrink:0;}
+.profile-name{font-size:20px;font-weight:700;}
+.profile-sub{font-size:13px;opacity:.8;margin-top:2px;}
+
+.wallet-card{background:#fff;border-radius:var(--radius);padding:18px;margin-bottom:14px;
+  box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:space-between;}
+.wallet-bal{font-size:24px;font-weight:800;color:var(--green);}
+.wallet-label{font-size:12px;color:var(--gray-600);margin-bottom:4px;}
+.topup-btn{background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:9px 18px;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;}
+
+.menu-list{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);}
+.menu-item{display:flex;align-items:center;gap:14px;padding:15px 16px;
+  cursor:pointer;transition:background .15s;border-bottom:1px solid var(--gray-100);}
+.menu-item:last-child{border-bottom:none;}
+.menu-item:hover{background:var(--gray-50);}
+.menu-item-icon{width:38px;height:38px;border-radius:10px;background:var(--off-white);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.menu-item-text{flex:1;font-size:14px;font-weight:500;}
+.menu-item-arrow{color:var(--gray-400);}
+
+/* ── POPULAR ROUTES ── */
+.popular-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:24px;}
+@media(min-width:500px){.popular-grid{grid-template-columns:1fr 1fr;}}
+@media(min-width:900px){.popular-grid{grid-template-columns:repeat(3,1fr);}}
+.pop-route-card{background:#fff;border-radius:var(--radius-sm);padding:14px;
+  box-shadow:var(--shadow-sm);cursor:pointer;transition:box-shadow .2s,transform .2s;
+  display:flex;align-items:center;gap:12px;}
+.pop-route-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.pop-icon{width:40px;height:40px;background:var(--off-white);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pop-info{flex:1;}
+.pop-route{font-size:13px;font-weight:700;}
+.pop-detail{font-size:11px;color:var(--gray-400);margin-top:2px;}
+.pop-fare{font-size:14px;font-weight:800;color:var(--red);}
+
+/* ── BANNER ── */
+.banner{background:linear-gradient(135deg,#1E3A5F,#2563EB);
+  border-radius:var(--radius);padding:20px;margin-bottom:20px;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.banner-text h3{font-size:16px;font-weight:700;margin-bottom:4px;}
+.banner-text p{font-size:12px;opacity:.8;}
+.banner-btn{background:#fff;color:var(--blue);border:none;border-radius:var(--radius-sm);
+  padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--font);}
+
+/* ── STEP FLOW ── */
+.steps-bar{display:flex;align-items:center;gap:0;margin-bottom:24px;overflow-x:auto;padding-bottom:4px;}
+.step{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.step-num{width:28px;height:28px;border-radius:50%;border:2px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;
+  color:var(--gray-400);transition:all .2s;flex-shrink:0;}
+.step.done .step-num{background:var(--green);border-color:var(--green);color:#fff;}
+.step.active .step-num{background:var(--red);border-color:var(--red);color:#fff;}
+.step-label{font-size:12px;font-weight:500;color:var(--gray-400);}
+.step.active .step-label{color:var(--red);font-weight:600;}
+.step.done .step-label{color:var(--green);}
+.step-connector{width:32px;height:2px;background:var(--gray-200);margin:0 4px;flex-shrink:0;}
+.step-connector.done{background:var(--green);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--gray-800);color:#fff;padding:10px 20px;border-radius:20px;
+  font-size:13px;font-weight:500;opacity:0;transition:all .3s;z-index:500;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+@media(min-width:768px){.toast{bottom:20px;}}
+
+/* ── UTILS ── */
+.back-btn{display:flex;align-items:center;gap:6px;background:none;border:none;
+  color:var(--gray-600);font-size:14px;font-weight:500;cursor:pointer;padding:0;margin-bottom:16px;font-family:var(--font);}
+.back-btn:hover{color:var(--red);}
+.empty-state{text-align:center;padding:48px 20px;color:var(--gray-400);}
+.empty-state svg{width:64px;height:64px;margin-bottom:12px;opacity:.4;}
+.empty-state p{font-size:14px;}
+.badge-new{background:var(--gold);color:#fff;font-size:10px;font-weight:700;
+  padding:2px 6px;border-radius:4px;margin-left:6px;}
+
+/* Desktop sidebar */
+@media(min-width:768px){
+  .bottom-nav{display:none;}
+  .desktop-layout{display:flex;gap:24px;}
+  .desktop-sidebar{width:220px;flex-shrink:0;}
+  .desktop-main{flex:1;min-width:0;}
+  .sidebar-nav{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);}
+  .sidebar-nav-item{display:flex;align-items:center;gap:12px;padding:13px 16px;
+    cursor:pointer;font-size:14px;font-weight:500;color:var(--gray-600);
+    transition:all .2s;border-left:3px solid transparent;}
+  .sidebar-nav-item:hover{background:var(--gray-50);color:var(--gray-800);}
+  .sidebar-nav-item.active{background:var(--off-white);color:var(--red);border-left-color:var(--red);font-weight:600;}
+  .sidebar-nav-item svg{width:20px;height:20px;flex-shrink:0;}
+}
+@media(max-width:767px){
+  .bottom-nav{display:block;}
+  .desktop-sidebar{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="8" fill="#C8102E"/>
+          <path d="M6 20 Q16 8 26 20" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="10" cy="22" r="2.5" fill="#fff"/>
+          <circle cx="22" cy="22" r="2.5" fill="#fff"/>
+          <rect x="8" y="14" width="16" height="8" rx="2" fill="#fff" opacity=".9"/>
+          <rect x="10" y="11" width="12" height="5" rx="1.5" fill="#fff" opacity=".7"/>
+        </svg>
+      </div>
+      <div class="brand">
+        <span class="brand-en">Chennai One</span>
+        <span class="brand-ta">சென்னை ஒன்</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <button class="nav-btn" onclick="navigate('profile')">👤 Account</button>
+      <button class="nav-btn" onclick="navigate('mytickets')">🎟 My Tickets</button>
+    </div>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bn-item active" id="bn-home" onclick="navigate('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="bn-item" id="bn-search" onclick="navigate('search')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Search
+    </button>
+    <button class="bn-item" id="bn-mytickets" onclick="navigate('mytickets')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h6"/><path d="M14 3h7v7"/><path d="M14 10L21 3"/></svg>
+      My Tickets
+    </button>
+    <button class="bn-item" id="bn-profile" onclick="navigate('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN APP -->
+<div class="app">
+  <div class="desktop-layout">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="desktop-sidebar">
+      <div class="sidebar-nav">
+        <div class="sidebar-nav-item active" id="sd-home" onclick="navigate('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </div>
+        <div class="sidebar-nav-item" id="sd-search" onclick="navigate('search')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Book Ticket
+        </div>
+        <div class="sidebar-nav-item" id="sd-mytickets" onclick="navigate('mytickets')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h6"/><path d="M14 3h7v7"/><path d="M14 10L21 3"/></svg>
+          My Tickets
+        </div>
+        <div class="sidebar-nav-item" id="sd-profile" onclick="navigate('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="desktop-main">
+
+      <!-- ═══ HOME PAGE ═══ -->
+      <div class="page active" id="page-home">
+
+        <div class="hero">
+          <div style="position:relative;z-index:1;">
+            <div class="hero-title">🚌 Book Your Bus Ticket</div>
+            <div class="hero-sub">பேருந்து டிக்கெட் புக் செய்யுங்கள் – Fast, Easy & Cashless</div>
+          </div>
+        </div>
+
+        <!-- Quick Search inline -->
+        <div class="search-card">
+          <div class="search-row">
+            <div class="field-group">
+              <div class="field-label">From</div>
+              <select id="h-from" class="field-input field-select">
+                <option value="">Select Boarding Point</option>
+                <option>Chennai Central</option>
+                <option>Koyambedu</option>
+                <option>CMBT</option>
+                <option>T. Nagar</option>
+                <option>Anna Nagar</option>
+                <option>Adyar</option>
+                <option>Tambaram</option>
+                <option>Perambur</option>
+                <option>Guindy</option>
+                <option>Velachery</option>
+                <option>Sholinganallur</option>
+                <option>Porur</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:center;">
+              <button class="swap-btn" onclick="swapStops('h-from','h-to')" title="Swap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+              </button>
+            </div>
+            <div class="field-group">
+              <div class="field-label">To</div>
+              <select id="h-to" class="field-input field-select">
+                <option value="">Select Destination</option>
+                <option>Koyambedu</option>
+                <option>Chennai Central</option>
+                <option>CMBT</option>
+                <option>T. Nagar</option>
+                <option>Anna Nagar</option>
+                <option>Adyar</option>
+                <option>Tambaram</option>
+                <option>Perambur</option>
+                <option>Guindy</option>
+                <option>Velachery</option>
+                <option>Sholinganallur</option>
+                <option>Porur</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Date</div>
+              <input type="date" id="h-date" class="field-input" />
+            </div>
+          </div>
+          <button class="search-btn" style="margin-top:14px;" onclick="doSearch('home')">
+            🔍 Search Buses
+          </button>
+        </div>
+
+        <!-- Banner -->
+        <div class="banner">
+          <div class="banner-text">
+            <h3>🎉 Get 20% Off on First Booking!</h3>
+            <p>Use code <strong>CHENONE20</strong> · Valid till 31 Mar 2026</p>
+          </div>
+          <button class="banner-btn" onclick="showToast('Code copied!')">Copy Code</button>
+        </div>
+
+        <!-- Quick Access -->
+        <div class="section-title">Quick Access</div>
+        <div class="quick-grid">
+          <div class="quick-item" onclick="navigate('search')">
+            <div class="quick-icon" style="background:#FEE2E2;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </div>
+            <span class="quick-label">Book Bus</span>
+          </div>
+          <div class="quick-item" onclick="navigate('mytickets')">
+            <div class="quick-icon" style="background:#EFF6FF;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+            </div>
+            <span class="quick-label">My Tickets</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Pass feature coming soon!')">
+            <div class="quick-icon" style="background:#F0FDF4;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            </div>
+            <span class="quick-label">Bus Pass</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Route map loading...')">
+            <div class="quick-icon" style="background:#FFF7ED;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            </div>
+            <span class="quick-label">Track Bus</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Route info loading...')">
+            <div class="quick-icon" style="background:#F5F3FF;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            </div>
+            <span class="quick-label">Schedules</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Lost & Found portal opening...')">
+            <div class="quick-icon" style="background:#FDF2F8;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#BE185D" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            </div>
+            <span class="quick-label">Complaints</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Wallet feature loading...')">
+            <div class="quick-icon" style="background:#ECFDF5;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+            </div>
+            <span class="quick-label">Wallet</span>
+          </div>
+          <div class="quick-item" onclick="showToast('QR Scanner opening...')">
+            <div class="quick-icon" style="background:#FFF1F2;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/><rect x="14" y="18" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/></svg>
+            </div>
+            <span class="quick-label">Scan QR</span>
+          </div>
+        </div>
+
+        <!-- Popular Routes -->
+        <div class="section-title">Popular Routes</div>
+        <div class="popular-grid" id="popular-routes"></div>
+      </div>
+
+      <!-- ═══ SEARCH / RESULTS PAGE ═══ -->
+      <div class="page" id="page-search">
+        <button class="back-btn" onclick="navigate('home')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
+          Back
+        </button>
+
+        <div class="search-card" style="margin-bottom:20px;">
+          <div class="search-row">
+            <div class="field-group">
+              <div class="field-label">From</div>
+              <select id="s-from" class="field-input field-select">
+                <option value="">Select Boarding Point</option>
+                <option>Chennai Central</option><option>Koyambedu</option><option>CMBT</option>
+                <option>T. Nagar</option><option>Anna Nagar</option><option>Adyar</option>
+                <option>Tambaram</option><option>Perambur</option><option>Guindy</option>
+                <option>Velachery</option><option>Sholinganallur</option><option>Porur</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:center;">
+              <button class="swap-btn" onclick="swapStops('s-from','s-to')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+              </button>
+            </div>
+            <div class="field-group">
+              <div class="field-label">To</div>
+              <select id="s-to" class="field-input field-select">
+                <option value="">Select Destination</option>
+                <option>Koyambedu</option><option>Chennai Central</option><option>CMBT</option>
+                <option>T. Nagar</option><option>Anna Nagar</option><option>Adyar</option>
+                <option>Tambaram</option><option>Perambur</option><option>Guindy</option>
+                <option>Velachery</option><option>Sholinganallur</option><option>Porur</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Date</div>
+              <input type="date" id="s-date" class="field-input"/>
+            </div>
+          </div>
+          <button class="search-btn" style="margin-top:14px;" onclick="doSearch('search')">🔍 Search Buses</button>
+        </div>
+
+        <div id="search-results"></div>
+      </div>
+
+      <!-- ═══ SEAT SELECTION PAGE ═══ -->
+      <div class="page" id="page-seats">
+        <button class="back-btn" onclick="navigate('search')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
+          Back to Results
+        </button>
+        <div class="steps-bar">
+          <div class="step done" id="step1"><div class="step-num">✓</div><span class="step-label">Search</span></div>
+          <div class="step-connector done"></div>
+          <div class="step active" id="step2"><div class="step-num">2</div><span class="step-label">Seats</span></div>
+          <div class="step-connector" id="sc2"></div>
+          <div class="step" id="step3"><div class="step-num">3</div><span class="step-label">Details</span></div>
+          <div class="step-connector" id="sc3"></div>
+          <div class="step" id="step4"><div class="step-num">4</div><span class="step-label">Payment</span></div>
+          <div class="step-connector" id="sc4"></div>
+          <div class="step" id="step5"><div class="step-num">5</div><span class="step-label">Ticket</span></div>
+        </div>
+        <div id="seats-content"></div>
+      </div>
+
+      <!-- ═══ PASSENGER DETAILS PAGE ═══ -->
+      <div class="page" id="page-details">
+        <button class="back-btn" onclick="navigate('seats')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
+          Back
+        </button>
+        <div class="steps-bar">
+          <div class="step done"><div class="step-num">✓</div><span class="step-label">Search</span></div>
+          <div class="step-connector done"></div>
+          <div class="step done"><div class="step-num">✓</div><span class="step-label">Seats</span></div>
+          <div class="step-connector done"></div>
+          <div class="step active"><div class="step-num">3</div><span class="step-label">Details</span></div>
+          <div class="step-connector"></div>
+          <div class="step"><div class="step-num">4</div><span class="step-label">Payment</span></div>
+          <div class="step-connector"></div>
+          <div class="step"><div class="step-num">5</div><span class="step-label">Ticket</span></div>
+        </div>
+        <div id="details-content"></div>
+      </div>
+
+      <!-- ═══ PAYMENT PAGE ═══ -->
+      <div class="page" id="page-payment">
+        <button class="back-btn" onclick="navigate('details')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
+          Back
+        </button>
+        <div class="steps-bar">
+          <div class="step done"><div class="step-num">✓</div><span class="step-label">Search</span></div>
+          <div class="step-connector done"></div>
+          <div class="step done"><div class="step-num">✓</div><span class="step-label">Seats</span></div>
+          <div class="step-connector done"></div>
+          <div class="step done"><div class="step-num">✓</div><span class="step-label">Details</span></div>
+          <div class="step-connector done"></div>
+          <div class="step active"><div class="step-num">4</div><span class="step-label">Payment</span></div>
+          <div class="step-connector"></div>
+          <div class="step"><div class="step-num">5</div><span class="step-label">Ticket</span></div>
+        </div>
+        <div id="payment-content"></div>
+      </div>
+
+      <!-- ═══ TICKET PAGE ═══ -->
+      <div class="page" id="page-ticket">
+        <div id="ticket-content"></div>
+      </div>
+
+      <!-- ═══ MY TICKETS PAGE ═══ -->
+      <div class="page" id="page-mytickets">
+        <div class="section-title">My Tickets</div>
+        <div class="my-tickets-list" id="my-tickets-list"></div>
+      </div>
+
+      <!-- ═══ PROFILE PAGE ═══ -->
+      <div class="page" id="page-profile">
+        <div class="profile-header">
+          <div class="avatar">R</div>
+          <div>
+            <div class="profile-name">Ragul</div>
+            <div class="profile-sub">+91 6382105323 · ragulragul2005v@email.com</div>
+          </div>
+        </div>
+        <div class="wallet-card">
+          <div>
+            <div class="wallet-label">Chennai One Wallet</div>
+            <div class="wallet-bal">₹ 1000.50</div>
+          </div>
+          <button class="topup-btn" onclick="showToast('Top-up page opening...')">+ Top Up</button>
+        </div>
+        <div class="menu-list">
+          <div class="menu-item" onclick="navigate('mytickets')">
+            <div class="menu-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg></div>
+            <span class="menu-item-text">My Bookings</span>
+            <span class="menu-item-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="showToast('Opening saved routes...')">
+            <div class="menu-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <span class="menu-item-text">Saved Routes</span>
+            <span class="menu-item-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="showToast('Opening payment methods...')">
+            <div class="menu-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+            <span class="menu-item-text">Payment Methods</span>
+            <span class="menu-item-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="showToast('Opening notifications...')">
+            <div class="menu-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+            <span class="menu-item-text">Notifications</span>
+            <span class="menu-item-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="showToast('Opening help & support...')">
+            <div class="menu-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <span class="menu-item-text">Help & Support</span>
+            <span class="menu-item-arrow">›</span>
+          </div>
+          <div class="menu-item" onclick="showToast('Logging out...')">
+            <div class="menu-item-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+            <span class="menu-item-text" style="color:#DC2626;">Logout</span>
+            <span class="menu-item-arrow" style="color:#DC2626;">›</span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const BUSES = [
+  {id:'B001',number:'M94',route:'Chennai Central ↔ Koyambedu',type:'MTC Ordinary',ac:false,express:false,
+   dep:'06:00',arr:'07:15',dur:'1h 15m',fare:25,seats:40,available:18,booked:[3,5,12,15,20,22,28,30,35,38]},
+  {id:'B002',number:'M70C',route:'CMBT ↔ Tambaram',type:'MTC Express',ac:false,express:true,
+   dep:'07:30',arr:'08:30',dur:'1h 00m',fare:40,seats:40,available:26,booked:[2,8,14,19,25,31,37,38,39,40]},
+  {id:'B003',number:'K4A',route:'Koyambedu ↔ Adyar',type:'AC Deluxe',ac:true,express:false,
+   dep:'08:00',arr:'09:20',dur:'1h 20m',fare:75,seats:32,available:12,booked:[1,4,6,9,11,15,18,21,24,27,29,31,32,33,34,35,36,37,38,39,40]},
+  {id:'B004',number:'5C',route:'T. Nagar ↔ Sholinganallur',type:'MTC Ordinary',ac:false,express:false,
+   dep:'09:00',arr:'10:30',dur:'1h 30m',fare:30,seats:40,available:30,booked:[7,13,22,27,34]},
+  {id:'B005',number:'519',route:'Anna Nagar ↔ Velachery',type:'AC Express',ac:true,express:true,
+   dep:'10:00',arr:'11:15',dur:'1h 15m',fare:90,seats:32,available:8,booked:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24]},
+  {id:'B006',number:'23B',route:'Guindy ↔ Perambur',type:'MTC Ordinary',ac:false,express:false,
+   dep:'11:30',arr:'13:00',dur:'1h 30m',fare:28,seats:40,available:35,booked:[3,17,28]},
+];
+
+const POPULAR = [
+  {from:'Central',to:'Koyambedu',fare:'₹25',time:'1h 15m'},
+  {from:'CMBT',to:'Tambaram',fare:'₹40',time:'1h'},
+  {from:'T. Nagar',to:'Adyar',fare:'₹20',time:'45m'},
+  {from:'Anna Nagar',to:'Velachery',fare:'₹90',time:'1h 15m'},
+  {from:'Guindy',to:'Sholinganallur',fare:'₹35',time:'50m'},
+  {from:'Porur',to:'Central',fare:'₹55',time:'1h 30m'},
+];
+
+let state = {
+  currentPage: 'home',
+  selectedBus: null,
+  selectedSeats: [],
+  passengerDetails: {},
+  myTickets: [
+    {id:'TKT001',from:'Chennai Central',to:'Koyambedu',date:'28 Mar 2026',bus:'M94',
+     seats:['12A'],fare:25,status:'used',pnr:'PNR8821'},
+    {id:'TKT002',from:'T. Nagar',to:'Velachery',date:'30 Mar 2026',bus:'519',
+     seats:['5B','5C'],fare:180,status:'active',pnr:'PNR9934'},
+  ]
+};
+
+// ── NAVIGATION ────────────────────────────────────────────────────────
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  const bnMap={home:'bn-home',search:'bn-search',mytickets:'bn-mytickets',profile:'bn-profile'};
+  if(bnMap[page]) document.getElementById(bnMap[page])?.classList.add('active');
+  document.querySelectorAll('.sidebar-nav-item').forEach(s=>s.classList.remove('active'));
+  const sdMap={home:'sd-home',search:'sd-search',mytickets:'sd-mytickets',profile:'sd-profile'};
+  if(sdMap[page]) document.getElementById(sdMap[page])?.classList.add('active');
+  state.currentPage = page;
+  if(page==='mytickets') renderMyTickets();
+  if(page==='seats') renderSeats();
+  if(page==='details') renderDetails();
+  if(page==='payment') renderPayment();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── SWAP ─────────────────────────────────────────────────────────────
+function swapStops(a,b){
+  const ea=document.getElementById(a),eb=document.getElementById(b);
+  [ea.value,eb.value]=[eb.value,ea.value];
+}
+
+// ── SEARCH ───────────────────────────────────────────────────────────
+function doSearch(from){
+  const fromEl = from==='home'?'h-from':'s-from';
+  const toEl   = from==='home'?'h-to':'s-to';
+  const dateEl = from==='home'?'h-date':'s-date';
+  const fromV  = document.getElementById(fromEl).value;
+  const toV    = document.getElementById(toEl).value;
+  const dateV  = document.getElementById(dateEl).value;
+  if(!fromV||!toV){showToast('Please select boarding and destination points');return;}
+  if(fromV===toV){showToast('From and To cannot be the same!');return;}
+  // Sync search fields
+  document.getElementById('s-from').value = fromV;
+  document.getElementById('s-to').value   = toV;
+  document.getElementById('s-date').value = dateV;
+  navigate('search');
+  renderResults(fromV,toV,dateV);
+}
+
+function renderResults(from,to,date){
+  const el=document.getElementById('search-results');
+  const dateStr = date ? new Date(date).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) : 'Today';
+  el.innerHTML=`
+    <div class="results-header">
+      <div>
+        <div style="font-size:15px;font-weight:700;">${from} → ${to}</div>
+        <div class="results-count">${BUSES.length} buses found · ${dateStr}</div>
+      </div>
+      <button class="filter-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+        Filter
+      </button>
+    </div>
+    ${BUSES.map(b=>routeCardHTML(b,from,to)).join('')}
+  `;
+}
+
+function routeCardHTML(b,from,to){
+  return `
+  <div class="route-card" onclick="selectBus('${b.id}','${from}','${to}')">
+    <div class="route-top">
+      <div class="bus-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        ${b.number}
+      </div>
+      <div class="route-meta">
+        ${b.ac?'<span class="meta-chip ac">❄ AC</span>':''}
+        ${b.express?'<span class="meta-chip express">⚡ Express</span>':''}
+        <span class="meta-chip">${b.type}</span>
+      </div>
+    </div>
+    <div class="route-stops">
+      <div class="stop-col">
+        <div class="stop-name">${from}</div>
+        <div class="stop-time">${b.dep}</div>
+      </div>
+      <div class="stop-line">
+        <div class="stop-track-wrap">
+          <div class="stop-track"></div>
+          <div class="stop-duration">${b.dur}</div>
+        </div>
+      </div>
+      <div class="stop-col" style="text-align:right;">
+        <div class="stop-name">${to}</div>
+        <div class="stop-time">${b.arr}</div>
+      </div>
+    </div>
+    <div class="route-bottom">
+      <div>
+        <div class="fare">₹${b.fare} <span>/ seat</span></div>
+        <div class="seats-info">● ${b.available} seats available</div>
+      </div>
+      <button class="book-now-btn" onclick="event.stopPropagation();selectBus('${b.id}','${from}','${to}')">Book Now</button>
+    </div>
+  </div>`;
+}
+
+function selectBus(id,from,to){
+  state.selectedBus = {...BUSES.find(b=>b.id===id), fromCity:from, toCity:to};
+  state.selectedSeats=[];
+  navigate('seats');
+}
+
+// ── SEATS ─────────────────────────────────────────────────────────────
+function renderSeats(){
+  const b=state.selectedBus;
+  if(!b) return;
+  const el=document.getElementById('seats-content');
+  // Generate seat grid
+  let rows='';
+  const total=40;
+  const ladiesSeats=[1,2,3,4,5,6]; // front reserved
+  for(let r=0;r<10;r++){
+    const seatNums=[r*4+1,r*4+2,r*4+3,r*4+4];
+    let rowHTML='<div class="seat-row">';
+    seatNums.forEach((s,i)=>{
+      if(i===2) rowHTML+=`<div class="seat-aisle"></div>`;
+      const isBooked=b.booked.includes(s);
+      const isLadies=ladiesSeats.includes(s);
+      const isSelected=state.selectedSeats.includes(s);
+      let cls='seat';
+      if(isBooked) cls+=' booked';
+      else if(isSelected) cls+=' selected';
+      else if(isLadies) cls+=' ladies';
+      else cls+=' available';
+      rowHTML+=`<div class="${cls}" id="seat-${s}" onclick="toggleSeat(${s},${isBooked})">${s}</div>`;
+    });
+    rowHTML+='</div>';
+    rows+=rowHTML;
+  }
+
+  el.innerHTML=`
+    <div class="form-card">
+      <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        ${b.number} · ${b.fromCity} → ${b.toCity}
+      </h3>
+      <div style="font-size:13px;color:var(--gray-600);margin-bottom:16px;">
+        Departure: <strong>${b.dep}</strong> · Arrival: <strong>${b.arr}</strong> · Duration: <strong>${b.dur}</strong>
+      </div>
+      <div class="bus-layout">
+        <div class="bus-front">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
+          Driver · Front of Bus
+        </div>
+        ${rows}
+        <div class="seat-legend">
+          <div class="legend-item"><div class="legend-box av"></div>Available</div>
+          <div class="legend-item"><div class="legend-box sel"></div>Selected</div>
+          <div class="legend-item"><div class="legend-box bk"></div>Booked</div>
+          <div class="legend-item"><div class="legend-box la"></div>Ladies</div>
+        </div>
+      </div>
+      <div class="selected-seats-info" id="selected-info">
+        <div class="selected-label">Selected Seats</div>
+        <div id="selected-display">No seats selected yet</div>
+      </div>
+      <button class="proceed-btn" onclick="proceedToDetails()">Continue to Passenger Details →</button>
+    </div>
+  `;
+}
+
+function toggleSeat(num,booked){
+  if(booked) return;
+  const idx=state.selectedSeats.indexOf(num);
+  if(idx>-1) state.selectedSeats.splice(idx,1);
+  else {
+    if(state.selectedSeats.length>=6){showToast('Maximum 6 seats per booking');return;}
+    state.selectedSeats.push(num);
+  }
+  // Update seat UI
+  const el=document.getElementById('seat-'+num);
+  if(el){
+    if(state.selectedSeats.includes(num)){el.className='seat selected';}
+    else{el.className='seat available';}
+  }
+  // Update info
+  const info=document.getElementById('selected-display');
+  const b=state.selectedBus;
+  if(info){
+    if(state.selectedSeats.length===0) info.textContent='No seats selected yet';
+    else info.innerHTML=`Seats: <strong>${state.selectedSeats.map(s=>'Seat '+s).join(', ')}</strong><br>
+      Total: <strong>₹${state.selectedSeats.length*b.fare}</strong> (${state.selectedSeats.length} × ₹${b.fare})`;
+  }
+}
+
+function proceedToDetails(){
+  if(state.selectedSeats.length===0){showToast('Please select at least one seat');return;}
+  navigate('details');
+}
+
+// ── PASSENGER DETAILS ─────────────────────────────────────────────────
+function renderDetails(){
+  const b=state.selectedBus;
+  const el=document.getElementById('details-content');
+  el.innerHTML=`
+    <div class="form-card">
+      <h3>Passenger Details</h3>
+      <div class="form-grid">
+        <div class="input-group">
+          <div class="input-label">Full Name *</div>
+          <input class="input-field" id="p-name" placeholder="Enter full name" value="Ravi Kumar"/>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Mobile Number *</div>
+          <input class="input-field" id="p-phone" placeholder="+91 XXXXX XXXXX" value="9876543210" maxlength="10"/>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Email Address</div>
+          <input class="input-field" id="p-email" placeholder="email@example.com" type="email" value="ravi@email.com"/>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Age</div>
+          <input class="input-field" id="p-age" placeholder="Age" type="number" min="1" max="100" value="32"/>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Gender</div>
+          <select class="input-field field-select" id="p-gender">
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <div class="input-label">ID Proof Type</div>
+          <select class="input-field field-select" id="p-id-type">
+            <option>Aadhaar Card</option><option>PAN Card</option>
+            <option>Passport</option><option>Voter ID</option><option>Driving Licence</option>
+          </select>
+        </div>
+        <div class="input-group full-col">
+          <div class="input-label">ID Number (Last 4 digits)</div>
+          <input class="input-field" id="p-id-num" placeholder="XXXX" maxlength="4" value="7891"/>
+        </div>
+      </div>
+    </div>
+    <div class="form-card">
+      <h3>Booking Summary</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:14px;">
+          <span style="color:var(--gray-600);">Route</span>
+          <span style="font-weight:600;">${b.fromCity} → ${b.toCity}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;">
+          <span style="color:var(--gray-600);">Bus</span>
+          <span style="font-weight:600;">${b.number} (${b.type})</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;">
+          <span style="color:var(--gray-600);">Departure</span>
+          <span style="font-weight:600;">${b.dep}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;">
+          <span style="color:var(--gray-600);">Seats</span>
+          <span style="font-weight:600;">${state.selectedSeats.join(', ')}</span>
+        </div>
+        <div style="border-top:1px dashed var(--gray-200);padding-top:10px;display:flex;justify-content:space-between;">
+          <span style="font-size:16px;font-weight:700;">Total Amount</span>
+          <span style="font-size:20px;font-weight:800;color:var(--red);">₹${state.selectedSeats.length*b.fare}</span>
+        </div>
+      </div>
+    </div>
+    <button class="proceed-btn" onclick="proceedToPayment()">Continue to Payment →</button>
+  `;
+}
+
+function proceedToPayment(){
+  const name=document.getElementById('p-name').value.trim();
+  const phone=document.getElementById('p-phone').value.trim();
+  if(!name||!phone){showToast('Please fill in Name and Mobile Number');return;}
+  state.passengerDetails={
+    name:name,phone:phone,
+    email:document.getElementById('p-email').value.trim(),
+    age:document.getElementById('p-age').value,
+    gender:document.getElementById('p-gender').value,
+    idType:document.getElementById('p-id-type').value,
+    idNum:document.getElementById('p-id-num').value,
+  };
+  navigate('payment');
+}
+
+// ── PAYMENT ───────────────────────────────────────────────────────────
+function renderPayment(){
+  const b=state.selectedBus;
+  const total=state.selectedSeats.length*b.fare;
+  const el=document.getElementById('payment-content');
+  el.innerHTML=`
+    <div class="form-card">
+      <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Payment
+      </h3>
+      <div style="margin-bottom:16px;">
+        <div style="font-size:14px;color:var(--gray-600);margin-bottom:10px;">Select Payment Method</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${['UPI / GPay / PhonePe','Chennai One Wallet (₹342.50)','Debit / Credit Card','Net Banking','Pay at Counter'].map((m,i)=>`
+            <label style="display:flex;align-items:center;gap:12px;padding:13px;border:1.5px solid var(--gray-200);
+              border-radius:var(--radius-sm);cursor:pointer;transition:border-color .2s;"
+              onclick="this.style.borderColor='var(--red)'">
+              <input type="radio" name="paymethod" value="${i}" style="accent-color:var(--red);" ${i===0?'checked':''}>
+              <span style="font-size:14px;font-weight:500;">${m}</span>
+              ${i===0?'<span style="margin-left:auto;font-size:11px;background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:8px;font-weight:600;">Recommended</span>':''}
+            </label>
+          `).join('')}
+        </div>
+      </div>
+      <div style="background:var(--off-white);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:600;color:var(--gray-600);margin-bottom:10px;">ORDER SUMMARY</div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;">
+          <span>Ticket (${state.selectedSeats.length} seat${state.selectedSeats.length>1?'s':''})</span>
+          <span>₹${total}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;color:var(--green);">
+          <span>Discount</span><span>- ₹0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;">
+          <span>Convenience Fee</span><span>₹5</span>
+        </div>
+        <div style="border-top:1px dashed var(--gray-200);padding-top:10px;display:flex;justify-content:space-between;">
+          <span style="font-weight:700;">Total</span>
+          <span style="font-weight:800;font-size:18px;color:var(--red);">₹${total+5}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <input class="input-field" style="flex:1;" placeholder="Enter promo code (CHENONE20)" id="promo-input"/>
+        <button style="background:var(--red);color:#fff;border:none;border-radius:var(--radius-sm);
+          padding:10px 16px;font-weight:600;font-family:var(--font);cursor:pointer;" onclick="applyPromo()">Apply</button>
+      </div>
+      <button class="proceed-btn" onclick="confirmPayment()">
+        🔒 Pay ₹${total+5} Securely
+      </button>
+      <div style="text-align:center;font-size:11px;color:var(--gray-400);margin-top:10px;">
+        🔐 Secured by Chennai One · SSL Encrypted
+      </div>
+    </div>
+  `;
+}
+
+function applyPromo(){
+  const v=document.getElementById('promo-input').value.trim().toUpperCase();
+  if(v==='CHENONE20') showToast('🎉 Promo code applied! 20% off added');
+  else showToast('Invalid promo code');
+}
+
+function confirmPayment(){
+  showToast('Processing payment...');
+  setTimeout(()=>{generateTicket();},1500);
+}
+
+// ── TICKET ────────────────────────────────────────────────────────────
+function generateTicket(){
+  const b=state.selectedBus;
+  const p=state.passengerDetails;
+  const pnr='PNR'+Math.floor(Math.random()*90000+10000);
+  const ticketId='TKT'+Date.now().toString().slice(-6);
+  const today=new Date();
+  const dateStr=today.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  const total=state.selectedSeats.length*b.fare+5;
+
+  // Save to my tickets
+  state.myTickets.unshift({
+    id:ticketId,from:b.fromCity,to:b.toCity,
+    date:dateStr,bus:b.number,
+    seats:state.selectedSeats.map(s=>'Seat '+s),
+    fare:total,status:'active',pnr:pnr
+  });
+
+  const el=document.getElementById('ticket-content');
+  el.innerHTML=`
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="width:64px;height:64px;background:#DCFCE7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div style="font-size:22px;font-weight:800;color:var(--green);">Booking Confirmed!</div>
+      <div style="font-size:14px;color:var(--gray-600);margin-top:4px;">Your ticket has been booked successfully</div>
+    </div>
+    <div class="ticket-wrap">
+      <div class="ticket">
+        <div class="ticket-header">
+          <div class="ticket-logo-row">
+            <div class="t-logo">
+              <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#C8102E"/><path d="M6 20 Q16 8 26 20" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="10" cy="22" r="2.5" fill="#fff"/><circle cx="22" cy="22" r="2.5" fill="#fff"/></svg>
+            </div>
+            <div>
+              <div class="ticket-brand">Chennai One</div>
+              <div class="ticket-type">Bus Ticket · e-Ticket</div>
+            </div>
+          </div>
+          <div class="ticket-route">
+            <div class="t-from">${b.fromCity}</div>
+            <div class="t-arrow">→</div>
+            <div class="t-to">${b.toCity}</div>
+          </div>
+        </div>
+        <div class="notch-ticket">
+          <div style="display:flex;align-items:center;margin:0 -1px;">
+            <div style="flex:1;border-top:2px dashed var(--gray-200);"></div>
+            <div style="width:24px;height:24px;background:var(--gray-50);border-radius:50%;margin:0 -12px;flex-shrink:0;border:1px solid var(--gray-200);"></div>
+          </div>
+        </div>
+        <div class="ticket-body">
+          <div class="ticket-row">
+            <div><div class="t-label">PNR Number</div><div class="t-value" style="color:var(--red);font-size:16px;">${pnr}</div></div>
+            <div style="text-align:right;"><div class="t-label">Bus Number</div><div class="t-value">${b.number}</div></div>
+          </div>
+          <div class="ticket-row">
+            <div><div class="t-label">Passenger</div><div class="t-value">${p.name}</div></div>
+            <div style="text-align:right;"><div class="t-label">Seats</div><div class="t-value">${state.selectedSeats.map(s=>'S'+s).join(', ')}</div></div>
+          </div>
+          <div class="ticket-row">
+            <div><div class="t-label">Departure</div><div class="t-value">${b.dep}</div></div>
+            <div style="text-align:right;"><div class="t-label">Arrival</div><div class="t-value">${b.arr}</div></div>
+          </div>
+          <div class="ticket-row">
+            <div><div class="t-label">Date</div><div class="t-value">${dateStr}</div></div>
+            <div style="text-align:right;"><div class="t-label">Total Fare</div><div class="t-value" style="color:var(--red);">₹${total}</div></div>
+          </div>
+          <div class="ticket-row">
+            <div><div class="t-label">Bus Type</div><div class="t-value">${b.type}</div></div>
+            <div style="text-align:right;"><div class="t-label">Status</div><div class="t-value" style="color:var(--green);">✓ Confirmed</div></div>
+          </div>
+        </div>
+        <div class="ticket-qr">
+          <!-- QR Code SVG placeholder -->
+          <div class="qr-box">
+            ${generateQRSVG()}
+          </div>
+          <div class="qr-id">Ticket ID: ${ticketId}</div>
+          <div style="font-size:11px;color:var(--gray-400);text-align:center;">Scan QR at boarding point · Valid for one journey only</div>
+        </div>
+        <div class="ticket-actions">
+          <button class="t-action-btn t-download" onclick="showToast('Ticket downloaded!')">
+            ⬇ Download
+          </button>
+          <button class="t-action-btn t-share" onclick="showToast('Share link copied!')">
+            ↗ Share
+          </button>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px;">
+      <button onclick="navigate('home')" style="background:none;border:2px solid var(--red);color:var(--red);
+        border-radius:var(--radius-sm);padding:11px 28px;font-size:14px;font-weight:600;
+        font-family:var(--font);cursor:pointer;">← Book Another Ticket</button>
+    </div>
+  `;
+  navigate('ticket');
+}
+
+function generateQRSVG(){
+  // Generate a fake but realistic-looking QR pattern
+  const cells=[];
+  const size=21;
+  const pat=[];
+  for(let r=0;r<size;r++){pat.push([]);for(let c=0;c<size;c++){pat[r].push(Math.random()>.45?1:0);}}
+  // Corner marks
+  [[0,0],[0,14],[14,0]].forEach(([r,c])=>{
+    for(let dr=0;dr<7;dr++)for(let dc=0;dc<7;dc++){
+      pat[r+dr][c+dc]=(dr===0||dr===6||dc===0||dc===6)?1:(dr>=2&&dr<=4&&dc>=2&&dc<=4?1:0);
+    }
+  });
+  let svg='<svg viewBox="0 0 63 63" xmlns="http://www.w3.org/2000/svg" width="120" height="120">';
+  svg+='<rect width="63" height="63" fill="white"/>';
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++){
+    if(pat[r][c]) svg+=`<rect x="${c*3}" y="${r*3}" width="3" height="3" fill="#1a1a1a"/>`;
+  }
+  svg+='</svg>';
+  return svg;
+}
+
+// ── MY TICKETS ────────────────────────────────────────────────────────
+function renderMyTickets(){
+  const el=document.getElementById('my-tickets-list');
+  if(state.myTickets.length===0){
+    el.innerHTML=`<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+      <p>No tickets booked yet</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML=state.myTickets.map(t=>`
+    <div class="mt-card">
+      <div class="mt-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div class="mt-details">
+        <div class="mt-route">${t.from} → ${t.to}</div>
+        <div class="mt-meta">🚌 ${t.bus} · ${t.date} · ${t.seats.join(', ')}</div>
+        <div class="mt-meta" style="margin-top:2px;font-weight:600;color:var(--gray-800);">PNR: ${t.pnr}</div>
+        <div class="mt-status ${t.status}">
+          ${t.status==='active'?'● Active':t.status==='used'?'✓ Travelled':'✕ Cancelled'}
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="mt-fare">₹${t.fare}</div>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:4px;">${t.seats.length} seat${t.seats.length>1?'s':''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── POPULAR ROUTES ────────────────────────────────────────────────────
+function renderPopular(){
+  const el=document.getElementById('popular-routes');
+  el.innerHTML=POPULAR.map(r=>`
+    <div class="pop-route-card" onclick="quickBookRoute('${r.from}','${r.to}')">
+      <div class="pop-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <div class="pop-info">
+        <div class="pop-route">${r.from} → ${r.to}</div>
+        <div class="pop-detail">⏱ ${r.time}</div>
+      </div>
+      <div class="pop-fare">${r.fare}</div>
+    </div>
+  `).join('');
+}
+
+function quickBookRoute(from,to){
+  document.getElementById('s-from').value=from;
+  document.getElementById('s-to').value=to;
+  navigate('search');
+  renderResults(from,to,'');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+(function init(){
+  // Set today's date in date inputs
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('h-date').value=today;
+  document.getElementById('s-date').value=today;
+  renderPopular();
+})();
+</script>
+</body>
+</html>
